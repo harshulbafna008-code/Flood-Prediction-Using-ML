@@ -1,12 +1,3 @@
-# ============================================================
-#   FLOOD PREDICTION — AIML PROJECT
-#   Dataset : flood.csv  (50,000 rows, 20 features)
-#   Target  : FloodProbability (continuous 0.0 – 1.0)
-#   Task    : Regression
-#   AutoML  : LazyPredict (replaces PyCaret)
-# ============================================================
-
-# ── STEP 1: Import Libraries ──────────────────────────────────
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -26,8 +17,6 @@ print("       FLOOD PREDICTION — AIML PROJECT")
 print("       Dataset: flood.csv | AutoML: LazyPredict")
 print("=" * 65)
 
-
-# ── STEP 2: Load Dataset ──────────────────────────────────────
 df = pd.read_csv("flood.csv")
 print(f"\n[1] Dataset loaded!")
 print(f"    Rows    : {df.shape[0]}")
@@ -39,8 +28,6 @@ TARGET   = "FloodProbability"
 X = df[FEATURES]
 y = df[TARGET]
 
-
-# ── STEP 3: Train / Test Split & Scaling ─────────────────────
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42
 )
@@ -51,11 +38,6 @@ X_test_sc  = scaler.transform(X_test)
 
 print(f"\n[2] Train: {len(X_train)} | Test: {len(X_test)}")
 
-
-# ╔══════════════════════════════════════════════════════════╗
-# ║            LAZYPREDICT AUTOML SECTION                   ║
-# ╚══════════════════════════════════════════════════════════╝
-
 print("\n" + "=" * 65)
 print("[3] Running LazyPredict AutoML...")
 print("    (Trains 40+ models automatically — takes 1-3 mins)")
@@ -63,15 +45,12 @@ print("=" * 65)
 
 try:
     from lazypredict.Supervised import LazyRegressor
-
-    # ── LazyPredict: auto-train all regression models ─────────
     lazy = LazyRegressor(
-        verbose        = 0,      # suppress per-model logs
-        ignore_warnings= True,   # hide sklearn warnings
-        custom_metric  = None,   # use default metrics
+        verbose        = 0,     
+        ignore_warnings= True,  
+        custom_metric  = None,   
     )
 
-    # LazyPredict fits ALL sklearn regressors automatically
     lazy_models, lazy_predictions = lazy.fit(
         X_train_sc, X_test_sc, y_train, y_test
     )
@@ -82,7 +61,6 @@ try:
     print(top10[["R-Squared", "RMSE", "Time Taken"]].round(4).to_string())
     print("-" * 65)
 
-    # ── Save LazyPredict comparison chart ────────────────────
     plt.figure(figsize=(10, 6))
     top10_plot = top10.head(10)
     colors = plt.cm.Blues_r(np.linspace(0.3, 0.85, len(top10_plot)))
@@ -107,7 +85,6 @@ try:
     plt.close()
     print("\n    Chart saved → 'lazypredict_comparison.png'")
 
-    # ── RMSE comparison chart ─────────────────────────────────
     plt.figure(figsize=(10, 6))
     colors2 = plt.cm.Oranges(np.linspace(0.4, 0.85, len(top10_plot)))
     bars2 = plt.barh(
@@ -128,8 +105,7 @@ try:
     plt.savefig("lazypredict_rmse.png", dpi=120)
     plt.close()
     print("    RMSE chart saved → 'lazypredict_rmse.png'")
-
-    # ── Best model name from LazyPredict ─────────────────────
+    
     best_lazy_name = lazy_models["R-Squared"].idxmax()
     best_lazy_r2   = lazy_models["R-Squared"].max()
     print(f"\n    Best LazyPredict Model : {best_lazy_name}")
@@ -149,8 +125,6 @@ except ImportError:
     """)
     LAZY_OK = False
 
-
-# ── STEP 4: Traditional ML Models ────────────────────────────
 print("\n" + "=" * 65)
 print("[4] Training traditional ML models...")
 print("=" * 65)
@@ -186,7 +160,6 @@ best_model = models[best_name]
 print(f"\n    Best traditional model: {best_name} (R²={results[best_name]['R2']:.4f})")
 
 
-# ── STEP 5: Model Comparison Chart (Traditional) ─────────────
 metric_df = pd.DataFrame({
     name: {"R2": v["R2"], "RMSE": v["RMSE"], "MAE": v["MAE"]}
     for name, v in results.items()
@@ -211,8 +184,6 @@ plt.savefig("model_comparison.png", dpi=120)
 plt.close()
 print("\n[4] Traditional model comparison chart saved → 'model_comparison.png'")
 
-
-# ── STEP 6: Feature Importance ───────────────────────────────
 rf_model    = models["Random Forest"]
 importances = pd.Series(rf_model.feature_importances_,
                         index=FEATURES).sort_values(ascending=True)
@@ -228,8 +199,6 @@ print("[5] Feature importance chart saved → 'feature_importance.png'")
 print("\n    Top 5 features:")
 print(importances[::-1].head(5).round(4).to_string())
 
-
-# ── STEP 7: Save Best Traditional Model ──────────────────────
 with open("model.pkl", "wb") as f:
     pickle.dump({
         "model"     : best_model,
@@ -240,8 +209,6 @@ with open("model.pkl", "wb") as f:
     }, f)
 print(f"\n[6] Model saved → 'model.pkl'  ({best_name})")
 
-
-# ── STEP 8: User Input Prediction ────────────────────────────
 def get_user_input():
     """Take all 20 feature values from the user via keyboard."""
     print("\n" + "=" * 65)
@@ -322,7 +289,6 @@ def predict_from_input(user_values):
     print(f"  Risk Level        : {color}{risk}{reset}")
     print("=" * 65)
 
-    # Bar chart of inputs
     plt.figure(figsize=(10, 6))
     vals = [user_values[f] for f in features]
     bar_colors = ["tomato" if v >= 7 else "orange" if v >= 4 else "steelblue"
@@ -341,7 +307,6 @@ def predict_from_input(user_values):
     return prob
 
 
-# ── STEP 9: Main Loop ─────────────────────────────────────────
 while True:
     user_values = get_user_input()
     predict_from_input(user_values)
